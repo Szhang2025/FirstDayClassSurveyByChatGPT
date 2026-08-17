@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>First Day · STATs Survey</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --secondary: #7c3aed;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --bg: #f4f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #dbe3ef;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 10px 0;
+  font-size: 2.2rem;
+}
+
+header p {
+  margin: 0;
+  opacity: 0.95;
+  font-size: 1.05rem;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 0 20px 50px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.question {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.question:last-child {
+  border-bottom: none;
+}
+
+.question-label {
+  display: block;
+  font-weight: bold;
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.question-number {
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  border-radius: 50%;
+  text-align: center;
+  margin-right: 8px;
+  font-size: 0.9rem;
+}
+
+input[type="number"],
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  margin-top: 5px;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.choice {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  background: white;
+}
+
+.choice:hover {
+  background: #eff6ff;
+  border-color: var(--primary);
+}
+
+.choice input {
+  margin-right: 7px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 13px 22px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-submit {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-submit:hover {
+  background: var(--primary-dark);
+}
+
+.btn-results {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-results:hover {
+  opacity: 0.9;
+}
+
+.btn-reset {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+.status {
+  display: none;
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.status.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status.loading {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.results-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.summary-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.summary-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+
+.summary-number {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.summary-label {
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.variable-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.variable-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.variable-type {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #4338ca;
+  margin-bottom: 15px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.stat-name {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+  margin-top: 20px;
+}
+
+.frequency-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+}
+
+.frequency-table th,
+.frequency-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.frequency-table th {
+  background: #f8fafc;
+}
+
+.text-response {
+  padding: 12px;
+  margin: 8px 0;
+  background: #f8fafc;
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+
+.info-box {
+  margin-top: 25px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 1.7rem;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .choice-group {
+    flex-direction: column;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📊 First Day · STATs Survey</h1>
+  <p>Please give your best guess when you do not know an exact answer.</p>
+</header>
+
+<div class="container">
+
+  <!-- SURVEY -->
+  <div class="card" id="surveyCard">
+
+    <h2>Class Survey</h2>
+
+    <p>
+      Your answers are anonymous. Please do not enter your name,
+      email address, or other personally identifying information.
+    </p>
+
+    <form id="surveyForm">
+
+      <!-- COURSE -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">0</span>
+          Your Course
+        </label>
+
+        <select id="course" name="course" required>
+          <option value="">Select your class</option>
+          <option value="STAT 103">STAT 103</option>
+          <option value="STAT 321">STAT 321</option>
+          <option value="STAT 353">STAT 353</option>
+          <option value="STAT 360">STAT 360</option>
+          <option value="STAT 521">STAT 521</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+
+      <!-- Q1 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">1</span>
+          What is your height? (in inches, 1 foot = 12 inches)
+        </label>
+
+        <input
+          type="number"
+          id="height"
+          placeholder="e.g., 68"
+          min="1"
+          required>
+      </div>
+
+
+      <!-- Q2 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">2</span>
+          What is your gender?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="gender" value="Female" required>
+            Female
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="gender" value="Male">
+            Male
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="gender" value="Non-binary">
+            Non-binary
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="gender" value="Prefer not to say">
+            Prefer not to say
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q3 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">3</span>
+          Aside from class time, how many hours per week do you expect
+          to spend studying for this course?
+        </label>
+
+        <input
+          type="number"
+          id="studyHours"
+          placeholder="e.g., 6"
+          min="0"
+          step="1"
+          required>
+      </div>
+
+
+      <!-- Q4 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">4</span>
+          How many minutes per day do you spend on screens?
+        </label>
+
+        <input
+          type="number"
+          id="screenMinutes"
+          placeholder="e.g., 210"
+          min="0"
+          required>
+      </div>
+
+
+      <!-- Q5 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">5</span>
+          How many hours per week do you participate in sports or exercise?
+        </label>
+
+        <input
+          type="number"
+          id="exerciseHours"
+          placeholder="e.g., 3"
+          min="0"
+          step="0.5"
+          required>
+      </div>
+
+
+      <!-- Q6 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">6</span>
+          How would you rate your overall happiness?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="happiness" value="Very happy" required>
+            Very happy
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="happiness" value="Happy">
+            Happy
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="happiness" value="Neutral">
+            Neutral
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="happiness" value="Unhappy">
+            Unhappy
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="happiness" value="Very unhappy">
+            Very unhappy
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q7 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">7</span>
+          How many pets do you have?
+        </label>
+
+        <input
+          type="number"
+          id="pets"
+          placeholder="e.g., 2"
+          min="0"
+          step="1"
+          required>
+      </div>
+
+
+      <!-- Q8 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">8</span>
+          How many minutes have you spent using your phone so far today?
+        </label>
+
+        <input
+          type="number"
+          id="phoneMinutesToday"
+          placeholder="e.g., 120"
+          min="0"
+          required>
+      </div>
+
+
+      <!-- Q9 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">9</span>
+          Were you born in the United States?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="bornInUS" value="Yes" required>
+            Yes
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="bornInUS" value="No">
+            No
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q10 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">10</span>
+          How long has it been since you've seen a movie in a movie theater?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio"
+                   name="movieTheater"
+                   value="Less than 7 days"
+                   required>
+            Less than 7 days
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="movieTheater"
+                   value="7 - 14 days">
+            7 - 14 days
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="movieTheater"
+                   value="15 - 30 days">
+            15 - 30 days
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="movieTheater"
+                   value="31 - 180 days">
+            31 - 180 days
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="movieTheater"
+                   value="More than 180 days or Never">
+            More than 180 days or Never
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q11 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">11</span>
+          How many stuffed animals do you own?
+        </label>
+
+        <input
+          type="number"
+          id="stuffedAnimals"
+          placeholder="e.g., 3"
+          min="0"
+          step="1"
+          required>
+      </div>
+
+
+      <!-- Q12 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">12</span>
+          Have you attended an institution besides SCSU after graduating
+          high school?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio"
+                   name="otherInstitution"
+                   value="Yes"
+                   required>
+            Yes
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="otherInstitution"
+                   value="No">
+            No
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q13 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">13</span>
+          What year of university are you currently in?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="universityYear" value="Freshman" required>
+            Freshman
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="universityYear" value="Sophomore">
+            Sophomore
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="universityYear" value="Junior">
+            Junior
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="universityYear" value="Senior">
+            Senior
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="universityYear" value="PSEO/Other">
+            PSEO/Other
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q14 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">14</span>
+          Randomly select a whole number between 1 and 10.
+        </label>
+
+        <input
+          type="number"
+          id="randomNumber"
+          min="1"
+          max="10"
+          step="1"
+          placeholder="e.g., 7"
+          required>
+      </div>
+
+
+      <!-- Q15 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">15</span>
+          What do you value more in this course?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="courseValue" value="Grade (GPA)" required>
+            Grade (GPA)
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="courseValue"
+                   value="Knowledge and Skills">
+            Knowledge and Skills
+          </label>
+
+          <label class="choice">
+            <input type="radio"
+                   name="courseValue"
+                   value="Both equally">
+            Both equally
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q16 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">16</span>
+          How do you feel about artificial intelligence?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="aiFeeling" value="Very excited" required>
+            Very excited
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="aiFeeling" value="Neutral">
+            Neutral
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="aiFeeling" value="Skeptical">
+            Skeptical
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q17 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">17</span>
+          How much trust do you have in AI systems?
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="radio" name="aiTrust" value="High trust" required>
+            High trust
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="aiTrust" value="Neutral">
+            Neutral
+          </label>
+
+          <label class="choice">
+            <input type="radio" name="aiTrust" value="Low trust">
+            Low trust
+          </label>
+        </div>
+      </div>
+
+
+      <!-- Q18 -->
+      <div class="question">
+        <label class="question-label">
+          <span class="question-number">18</span>
+          What do you hope to gain from this course?
+        </label>
+
+        <textarea
+          id="hopeToGain"
+          placeholder="Your answer..."
+          required></textarea>
+      </div>
+
+
+      <!-- Q19 -->
+      <div class="question">
+        <div class="question-label">
+          <span class="question-number">19</span>
+          What should the course emphasize? Select all that apply.
+        </div>
+
+        <div class="choice-group">
+          <label class="choice">
+            <input type="checkbox"
+                   name="courseEmphasis"
+                   value="Theoretical depth">
+            Theoretical depth
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="courseEmphasis"
+                   value="Hands-on projects">
+            Hands-on projects
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="courseEmphasis"
+                   value="Class interaction and discussion">
+            Class interaction and discussion
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="courseEmphasis"
+                   value="Cutting-edge cases">
+            Cutting-edge cases
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="courseEmphasis"
+                   value="Career development and industry links">
+            Career development and industry links
+          </label>
+        </div>
+      </div>
+
+
+      <div class="buttons">
+        <button type="submit" class="btn-submit">
+          Submit Survey
+        </button>
+
+        <button type="button"
+                class="btn-results"
+                id="viewResultsBtn">
+          View Survey Results
+        </button>
+
+        <button type="reset" class="btn-reset">
+          Reset Form
+        </button>
+      </div>
+
+      <div id="statusMessage" class="status"></div>
+
+    </form>
+  </div>
+
+
+  <!-- RESULTS -->
+  <div class="card hidden" id="resultsCard">
+
+    <div class="results-header">
+      <div>
+        <h2>📊 Class Survey Results Live</h2>
+        <p id="resultsSubtitle">
+          Click "View Survey Results" to load data.
+        </p>
+      </div>
+
+      <div class="results-controls">
+        <select id="resultsCourseFilter">
+          <option value="">All Courses</option>
+        </select>
+
+        <button type="button"
+                class="btn-results"
+                id="refreshResultsBtn">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+
+    <div class="summary-boxes">
+      <div class="summary-box">
+        <div class="summary-number" id="totalResponses">0</div>
+        <div class="summary-label">Responses</div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-number" id="totalVariables">0</div>
+        <div class="summary-label">Variables Analyzed</div>
+      </div>
+    </div>
+
+
+    <div id="analyticsContainer"></div>
+
+
+    <div class="info-box">
+      <strong>📊 Data from Google Sheets</strong>
+      <br>
+      Results are generated automatically from submitted survey responses.
+    </div>
+
+  </div>
+
+
+  <div class="card">
+    <h3>🤖 AI Discussion</h3>
+
+    <p>
+      <strong>Stanford AI Index Report:</strong>
+    </p>
+
+    <p>
+      84% of Chinese respondents are excited about AI, compared to
+      38% in the United States.
+    </p>
+
+    <p>
+      Additionally, 72% in China trust AI, compared to
+      32% in the United States.
+    </p>
+  </div>
+
+</div>
+
+
+<div class="footer">
+  First Day · STATs Survey
+</div>
+
+
+<script>
+
+/********************************************************
+ * GOOGLE APPS SCRIPT WEB APP URL
+ ********************************************************/
+
+const API_URL =
+  'https://script.google.com/macros/s/AKfycby3WOR0pctAuztfFhyccxlWPEbKFeKFqbBDh5NbK8Qoyupy4O2faNWblSXaa013irwqGw/exec';
+
+
+/********************************************************
+ * CHART STORAGE
+ ********************************************************/
+
+const activeCharts = [];
+
+
+/********************************************************
+ * GET RADIO VALUE
+ ********************************************************/
+
+function getRadioValue(name) {
+
+  const selected =
+    document.querySelector(
+      `input[name="${name}"]:checked`
+    );
+
+  return selected ? selected.value : '';
+
+}
+
+
+/********************************************************
+ * GET CHECKBOX VALUES
+ ********************************************************/
+
+function getCheckboxValues(name) {
+
+  return Array.from(
+    document.querySelectorAll(
+      `input[name="${name}"]:checked`
+    )
+  ).map(function(input) {
+
+    return input.value;
+
+  });
+
+}
+
+
+/********************************************************
+ * SHOW STATUS MESSAGE
+ ********************************************************/
+
+function showStatus(message, type) {
+
+  const status =
+    document.getElementById(
+      'statusMessage'
+    );
+
+  status.textContent =
+    message;
+
+  status.className =
+    'status ' + type;
+
+  status.style.display =
+    'block';
+
+}
+
+
+/********************************************************
+ * SUBMIT SURVEY
+ ********************************************************/
+
+document
+  .getElementById('surveyForm')
+  .addEventListener(
+    'submit',
+    async function(event) {
+
+      event.preventDefault();
+
+
+      const courseEmphasis =
+        getCheckboxValues(
+          'courseEmphasis'
+        );
+
+
+      if (
+        courseEmphasis.length === 0
+      ) {
+
+        alert(
+          'Please select at least one course emphasis option.'
+        );
+
+        return;
+
+      }
+
+
+      const data = {
+
+        course:
+          document
+            .getElementById('course')
+            .value,
+
+        height:
+          document
+            .getElementById('height')
+            .value,
+
+        gender:
+          getRadioValue('gender'),
+
+        studyHours:
+          document
+            .getElementById('studyHours')
+            .value,
+
+        screenMinutes:
+          document
+            .getElementById('screenMinutes')
+            .value,
+
+        exerciseHours:
+          document
+            .getElementById('exerciseHours')
+            .value,
+
+        happiness:
+          getRadioValue('happiness'),
+
+        pets:
+          document
+            .getElementById('pets')
+            .value,
+
+        phoneMinutesToday:
+          document
+            .getElementById('phoneMinutesToday')
+            .value,
+
+        bornInUS:
+          getRadioValue('bornInUS'),
+
+        movieTheater:
+          getRadioValue('movieTheater'),
+
+        stuffedAnimals:
+          document
+            .getElementById('stuffedAnimals')
+            .value,
+
+        otherInstitution:
+          getRadioValue('otherInstitution'),
+
+        universityYear:
+          getRadioValue('universityYear'),
+
+        randomNumber:
+          document
+            .getElementById('randomNumber')
+            .value,
+
+        courseValue:
+          getRadioValue('courseValue'),
+
+        aiFeeling:
+          getRadioValue('aiFeeling'),
+
+        aiTrust:
+          getRadioValue('aiTrust'),
+
+        hopeToGain:
+          document
+            .getElementById('hopeToGain')
+            .value,
+
+        courseEmphasis:
+          courseEmphasis
+
+      };
+
+
+      showStatus(
+        'Submitting your survey...',
+        'loading'
+      );
+
+
+      try {
+
+        /*
+         * Google Apps Script web apps often require
+         * no-cors when called directly from GitHub Pages.
+         *
+         * The backend receives the JSON body.
+         */
+
+        await fetch(
+          API_URL,
+          {
+            method: 'POST',
+
+            mode: 'no-cors',
+
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+
+            body:
+              JSON.stringify(data)
+          }
+        );
+
+
+        showStatus(
+          'Successfully submitted!',
+          'success'
+        );
+
+
+        document
+          .getElementById('surveyForm')
+          .reset();
+
+
+        /*
+         * Reload course list and analytics
+         * after submission.
+         */
+        setTimeout(
+          function() {
+
+            loadCourses();
+            loadResults();
+
+          },
+          1500
+        );
+
+      }
+
+      catch (error) {
+
+        console.error(error);
+
+        showStatus(
+          'Unable to submit the survey. Please try again.',
+          'error'
+        );
+
+      }
+
+    }
+  );
+
+
+/********************************************************
+ * LOAD AVAILABLE COURSES
+ ********************************************************/
+
+async function loadCourses() {
+
+  try {
+
+    const response =
+      await fetch(
+        API_URL +
+        '?action=courses'
+      );
+
+
+    const result =
+      await response.json();
+
+
+    if (
+      !result.success ||
+      !result.courses
+    ) {
+
+      return;
+
+    }
+
+
+    const select =
+      document.getElementById(
+        'resultsCourseFilter'
+      );
+
+
+    const currentValue =
+      select.value;
+
+
+    select.innerHTML =
+      '<option value="">All Courses</option>';
+
+
+    result.courses.forEach(
+      function(course) {
+
+        const option =
+          document.createElement(
+            'option'
+          );
+
+        option.value =
+          course;
+
+        option.textContent =
+          course;
+
+        select.appendChild(
+          option
+        );
+
+      }
+    );
+
+
+    select.value =
+      currentValue;
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Unable to load courses:',
+      error
+    );
+
+  }
+
+}
+
+
+/********************************************************
+ * VIEW RESULTS BUTTON
+ ********************************************************/
+
+document
+  .getElementById('viewResultsBtn')
+  .addEventListener(
+    'click',
+    function() {
+
+      loadResults();
+
+    }
+  );
+
+
+/********************************************************
+ * REFRESH RESULTS BUTTON
+ ********************************************************/
+
+document
+  .getElementById('refreshResultsBtn')
+  .addEventListener(
+    'click',
+    function() {
+
+      loadResults();
+
+    }
+  );
+
+
+/********************************************************
+ * COURSE FILTER
+ ********************************************************/
+
+document
+  .getElementById('resultsCourseFilter')
+  .addEventListener(
+    'change',
+    function() {
+
+      loadResults();
+
+    }
+  );
+
+
+/********************************************************
+ * LOAD ANALYTICS
+ ********************************************************/
+
+async function loadResults() {
+
+  const resultsCard =
+    document.getElementById(
+      'resultsCard'
+    );
+
+
+  resultsCard.classList.remove(
+    'hidden'
+  );
+
+
+  document
+    .getElementById(
+      'resultsSubtitle'
+    )
+    .textContent =
+    'Loading survey results...';
+
+
+  const course =
+    document
+      .getElementById(
+        'resultsCourseFilter'
+      )
+      .value;
+
+
+  let url =
+    API_URL +
+    '?action=analytics';
+
+
+  if (course) {
+
+    url +=
+      '&course=' +
+      encodeURIComponent(course);
+
+  }
+
+
+  try {
+
+    const response =
+      await fetch(url);
+
+
+    if (!response.ok) {
+
+      throw new Error(
+        'Server returned ' +
+        response.status
+      );
+
+    }
+
+
+    const result =
+      await response.json();
+
+
+    if (!result.success) {
+
+      throw new Error(
+        result.error ||
+        'Unable to load analytics'
+      );
+
+    }
+
+
+    document
+      .getElementById(
+        'totalResponses'
+      )
+      .textContent =
+      result.totalResponses || 0;
+
+
+    const variables =
+      result.variables || {};
+
+
+    document
+      .getElementById(
+        'totalVariables'
+      )
+      .textContent =
+      Object.keys(
+        variables
+      ).length;
+
+
+    document
+      .getElementById(
+        'resultsSubtitle'
+      )
+      .textContent =
+      'Showing results for: ' +
+      (result.course || 'All Courses');
+
+
+    renderAnalytics(
+      variables
+    );
+
+
+    resultsCard.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+
+  }
+
+  catch (error) {
+
+    console.error(error);
+
+
+    document
+      .getElementById(
+        'resultsSubtitle'
+      )
+      .textContent =
+      'Unable to load survey results.';
+
+
+    document
+      .getElementById(
+        'analyticsContainer'
+      )
+      .innerHTML =
+      `
+      <div class="status error"
+           style="display:block;">
+        Error loading analytics:
+        ${escapeHtml(error.message)}
+      </div>
+      `;
+
+  }
+
+}
+
+
+/********************************************************
+ * RENDER ANALYTICS
+ ********************************************************/
+
+function renderAnalytics(variables) {
+
+  /*
+   * Destroy old charts first.
+   */
+  activeCharts.forEach(
+    function(chart) {
+
+      chart.destroy();
+
+    }
+  );
+
+
+  activeCharts.length = 0;
+
+
+  const container =
+    document.getElementById(
+      'analyticsContainer'
+    );
+
+
+  container.innerHTML =
+    '';
+
+
+  const variableNames =
+    Object.keys(
+      variables
+    );
+
+
+  if (
+    variableNames.length === 0
+  ) {
+
+    container.innerHTML =
+      `
+      <p>
+        No survey responses are available yet.
+      </p>
+      `;
+
+    return;
+
+  }
+
+
+  variableNames.forEach(
+    function(variableName, index) {
+
+      const variable =
+        variables[variableName];
+
+
+      const card =
+        document.createElement(
+          'div'
+        );
+
+
+      card.className =
+        'variable-card';
+
+
+      const chartId =
+        'chart_' + index;
+
+
+      let html =
+        `
+        <div class="variable-title">
+          ${escapeHtml(
+            variable.label ||
+            variableName
+          )}
+        </div>
+
+        <div class="variable-type">
+          ${escapeHtml(
+            variable.type ||
+            ''
+          )}
+        </div>
+        `;
+
+
+      /*
+       * Numeric statistics
+       */
+      if (
+        variable.type === 'numeric'
+      ) {
+
+        html +=
+          createNumericStats(
+            variable
+          );
+
+
+        html +=
+          `
+          <div class="chart-container">
+            <canvas id="${chartId}"></canvas>
+          </div>
+          `;
+
+      }
+
+
+      /*
+       * Categorical / Ordinal / Multiple
+       */
+      else if (
+        variable.type === 'categorical' ||
+        variable.type === 'ordinal' ||
+        variable.type === 'multiple'
+      ) {
+
+        html +=
+          createCategoryStats(
+            variable
+          );
+
+
+        html +=
+          `
+          <div class="chart-container">
+            <canvas id="${chartId}"></canvas>
+          </div>
+          `;
+
+      }
+
+
+      /*
+       * Text responses
+       */
+      else if (
+        variable.type === 'text'
+      ) {
+
+        html +=
+          createTextResponses(
+            variable
+          );
+
+      }
+
+
+      card.innerHTML =
+        html;
+
+
+      container.appendChild(
+        card
+      );
+
+
+      /*
+       * Create chart after the canvas
+       * has been added to the page.
+       */
+      if (
+        variable.type === 'numeric'
+      ) {
+
+        createNumericChart(
+          chartId,
+          variable
+        );
+
+      }
+
+
+      else if (
+        variable.type === 'categorical' ||
+        variable.type === 'ordinal' ||
+        variable.type === 'multiple'
+      ) {
+
+        createCategoryChart(
+          chartId,
+          variable
+        );
+
+      }
+
+    }
+  );
+
+}
+
+
+/********************************************************
+ * CREATE NUMERIC STATISTICS
+ ********************************************************/
+
+function createNumericStats(variable) {
+
+  return `
+    <div class="stats-grid">
+
+      ${statBox('Valid N', variable.n)}
+      ${statBox('Missing', variable.missing)}
+      ${statBox('Mean', variable.mean)}
+      ${statBox('Median', variable.median)}
+      ${statBox('SD', variable.sd)}
+      ${statBox('Minimum', variable.min)}
+      ${statBox('Q1', variable.q1)}
+      ${statBox('Q3', variable.q3)}
+      ${statBox('Maximum', variable.max)}
+
+    </div>
+  `;
+
+}
+
+
+/********************************************************
+ * CREATE STAT BOX
+ ********************************************************/
+
+function statBox(name, value) {
+
+  const displayValue =
+    value === undefined ||
+    value === null ||
+    value === ''
+      ? '—'
+      : value;
+
+
+  return `
+    <div class="stat-item">
+      <div class="stat-name">
+        ${escapeHtml(name)}
+      </div>
+
+      <div class="stat-value">
+        ${escapeHtml(displayValue)}
+      </div>
+    </div>
+  `;
+
+}
+
+
+/********************************************************
+ * CREATE CATEGORY STATISTICS
+ ********************************************************/
+
+function createCategoryStats(variable) {
+
+  const categories =
+    variable.categories || [];
+
+
+  let html =
+    `
+    <div class="stats-grid">
+      ${statBox('Valid N', variable.n)}
+      ${statBox('Missing', variable.missing)}
+      ${statBox('Categories', categories.length)}
+    </div>
+
+    <table class="frequency-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Count</th>
+          <th>Percent</th>
+        </tr>
+      </thead>
+
+      <tbody>
+    `;
+
+
+  categories.forEach(
+    function(item) {
+
+      html +=
+        `
+        <tr>
+          <td>
+            ${escapeHtml(item.category)}
+          </td>
+
+          <td>
+            ${item.count}
+          </td>
+
+          <td>
+            ${item.percent}%
+          </td>
+        </tr>
+        `;
+
+    }
+  );
+
+
+  html +=
+    `
+      </tbody>
+    </table>
+    `;
+
+
+  return html;
+
+}
+
+
+/********************************************************
+ * CREATE TEXT RESPONSES
+ ********************************************************/
+
+function createTextResponses(variable) {
+
+  const responses =
+    variable.responses || [];
+
+
+  let html =
+    `
+    <div class="stats-grid">
+      ${statBox('Valid Responses', variable.n)}
+      ${statBox('Missing', variable.missing)}
+    </div>
+    `;
+
+
+  if (
+    responses.length === 0
+  ) {
+
+    html +=
+      '<p>No text responses available.</p>';
+
+    return html;
+
+  }
+
+
+  html +=
+    '<h4>Student Responses</h4>';
+
+
+  responses.forEach(
+    function(response) {
+
+      html +=
+        `
+        <div class="text-response">
+          ${escapeHtml(response)}
+        </div>
+        `;
+
+    }
+  );
+
+
+  return html;
+
+}
+
+
+/********************************************************
+ * NUMERIC CHART
+ *
+ * Current backend returns summary statistics only.
+ * A summary box is therefore displayed along with
+ * a visual summary chart.
+ ********************************************************/
+
+function createNumericChart(
+  chartId,
+  variable
+) {
+
+  const canvas =
+    document.getElementById(
+      chartId
+    );
+
+
+  if (!canvas) {
+    return;
+  }
+
+
+  const labels = [
+    'Minimum',
+    'Q1',
+    'Median',
+    'Mean',
+    'Q3',
+    'Maximum'
+  ];
+
+
+  const values = [
+    variable.min,
+    variable.q1,
+    variable.median,
+    variable.mean,
+    variable.q3,
+    variable.max
+  ].map(Number);
+
+
+  const chart =
+    new Chart(
+      canvas,
+      {
+        type: 'bar',
+
+        data: {
+          labels: labels,
+
+          datasets: [
+            {
+              label: 'Value',
+              data: values
+            }
+          ]
+        },
+
+        options: {
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          plugins: {
+            legend: {
+              display: false
+            },
+
+            title: {
+              display: true,
+              text:
+                'Numeric Summary'
+            }
+          },
+
+          scales: {
+            y: {
+              beginAtZero: false
+            }
+          }
+        }
+      }
+    );
+
+
+  activeCharts.push(
+    chart
+  );
+
+}
+
+
+/********************************************************
+ * CATEGORICAL CHART
+ ********************************************************/
+
+function createCategoryChart(
+  chartId,
+  variable
+) {
+
+  const canvas =
+    document.getElementById(
+      chartId
+    );
+
+
+  if (!canvas) {
+    return;
+  }
+
+
+  const categories =
+    variable.categories || [];
+
+
+  const labels =
+    categories.map(
+      function(item) {
+
+        return item.category;
+
+      }
+    );
+
+
+  const counts =
+    categories.map(
+      function(item) {
+
+        return item.count;
+
+      }
+    );
+
+
+  const chart =
+    new Chart(
+      canvas,
+      {
+        type: 'bar',
+
+        data: {
+          labels: labels,
+
+          datasets: [
+            {
+              label: 'Number of Students',
+              data: counts
+            }
+          ]
+        },
+
+        options: {
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          plugins: {
+            legend: {
+              display: false
+            },
+
+            title: {
+              display: true,
+              text:
+                'Response Distribution'
+            }
+          },
+
+          scales: {
+            y: {
+              beginAtZero: true,
+
+              ticks: {
+                precision: 0
+              }
+            }
+          }
+        }
+      }
+    );
+
+
+  activeCharts.push(
+    chart
+  );
+
+}
+
+
+/********************************************************
+ * ESCAPE HTML
+ ********************************************************/
+
+function escapeHtml(value) {
+
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+
+}
+
+
+/********************************************************
+ * INITIALIZATION
+ ********************************************************/
+
+window.addEventListener(
+  'load',
+  function() {
+
+    loadCourses();
+
+  }
+);
+
+</script>
+
+</body>
+</html>
